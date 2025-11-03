@@ -14,7 +14,8 @@ The design uses a user-space daemon to coordinate communication between drivers,
 
 The following diagram shows the high-level system architecture, including the virtualization layer, Buildroot-based Linux subsystems, and the hardware interfaces.
 
-![System Architecture Diagram](https://raw.githubusercontent.com/<your-username>/<your-repo>/main/images/rpi-architecture.svg)
+![System Architecture Diagram](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-prudhvibelide/main/images/System%20Block%20Diagram.png)
+
 
 The Hypervisor Layer runs directly on the Raspberry Pi 4 hardware and creates two isolated domains: the Local Playback Domain and the Network/API Domain. Each domain operates its own Buildroot-based Linux environment and communicates through a controlled socket or shared memory interface. The Local Playback Domain manages hardware-level functions such as audio output and LCD display updates, while the Network/API Domain handles online data retrieval and metadata parsing. This design allows safe separation between time-critical playback control and unpredictable network traffic.
 
