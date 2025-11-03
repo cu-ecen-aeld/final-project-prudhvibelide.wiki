@@ -82,7 +82,7 @@ All source files and build configurations are hosted in this public repository s
 
 This is an individual project completed by Prudhvi Raj Belide.
 
-## Schedule
+## Schedule Page
 
 **Project Board:**  
 [AESD Final Project Plan](https://github.com/users/prudhvibelide/projects/1/views/1)
