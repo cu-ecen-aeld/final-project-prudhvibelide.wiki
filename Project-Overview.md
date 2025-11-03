@@ -82,7 +82,6 @@ All source files and build configurations are hosted in this public repository s
 
 This is an individual project completed by Prudhvi Raj Belide.
 
-```
 
 ### Schedule
 
