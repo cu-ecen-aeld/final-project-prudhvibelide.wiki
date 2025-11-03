@@ -1,0 +1,7 @@
+This project focuses on designing and implementing an embedded Linux based media controller that performs audio playback from both local storage and external network based sources. The design emphasizes secure system architecture, driver development, kernel integration, and process isolation to ensure stable operation when network based services are accessed.
+
+The core objective is to build a functional and modular system that separates media playback and network communication into independent components, which can later be isolated using a virtualization or partitioning framework. The project demonstrates the workflow used in modern embedded multimedia systems where local playback, cloud connectivity, and device I/O operate within separate domains to increase reliability and security.
+
+The system will be implemented on a Raspberry Pi 4 using Buildroot to create a minimal Linux image. The implementation includes a kernel level GPIO input driver, a user space daemon for playback and control, an audio interface based on ALSA, and a network communication layer to fetch song metadata or stream information from an external music API. The project integrates concepts from device driver development, socket and system programming, daemon management, and virtualization fundamentals.
+
+The main learning outcome is to gain practical experience with complete embedded software stack development from kernel space to user space and understand the principles of modularity, isolation, and communication between concurrent system components.
