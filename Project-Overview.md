@@ -78,7 +78,7 @@ Example structure:
 
 All source files and build configurations are hosted in this public repository so that the system image can be reproduced.
 
-## Team Members
+## Group Overview
 
 This is an individual project completed by Prudhvi Raj Belide.
 
