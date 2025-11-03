@@ -82,10 +82,15 @@ All source files and build configurations are hosted in this public repository s
 
 This is an individual project completed by Prudhvi Raj Belide.
 
-## [Schedule Page](https://github.com/%3Cyour-username%3E/%3Crepo-name%3E/wiki/Schedule)
+### Schedule
 
-The development schedule and sprint details are available here:
-[Schedule Page](https://github.com/<your-username>/<repo-name>/wiki/Schedule)
+**Project Board:**  
+[AESD Final Project Plan](https://github.com/prudhvibelide/final-project-schedule-prudhvibelide/projects/1)
+
+**Sprint Issues:**  
+- [Sprint 1 – Buildroot environment setup and kernel driver skeleton](https://github.com/prudhvibelide/final-project-schedule-prudhvibelide/issues/1)  
+- [Sprint 2 – User-space daemon, socket interface, and driver integration](https://github.com/prudhvibelide/final-project-schedule-prudhvibelide/issues/2)  
+- [Sprint 3 – Application logic, testing, and image finalization](https://github.com/prudhvibelide/final-project-schedule-prudhvibelide/issues/3)
 
 ---
 
