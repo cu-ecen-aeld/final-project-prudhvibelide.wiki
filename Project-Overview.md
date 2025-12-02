@@ -6,11 +6,13 @@ Virtualized Embedded Media Controller for Network-Based Playback
 
 This project aims to design and implement an embedded Linux based media controller capable of managing both local and network-based audio playback. The goal is to build a complete system that demonstrates deep understanding of kernel programming, system programming, socket communication, and device driver integration within an embedded environment. The system will operate on a Raspberry Pi 4 and will be built using Buildroot to generate a minimal custom Linux image.
 
-The platform will include two main execution domains. The Local Playback Domain will handle real-time tasks such as reading user input from GPIO buttons, controlling playback through ALSA audio drivers, and updating on HDMI Display. The Network or API Domain will manage all internet-based communication, fetching metadata and playback links from the webpage which I host the songs through secure HTTPS communication using libcurl. (Optionally) A hypervisor layer will provide isolation between these two domains to ensure that failures in the network side do not affect local playback performance.
+The platform will include two main execution domains. The Local Playback Domain will handle real-time tasks such as reading user input from GPIO buttons, controlling playback through ALSA audio drivers, and updating on HDMI Display. Cloud playback is done using wget with OPenSSL support fetching links from the web page (hosted in github) and locally I created a socket on Pi with port number 8888 and communicate using curl from other device.
 
-The design uses a user-space daemon to coordinate communication between drivers, applications, and the network stack. The daemon runs at startup as a system service, monitors button events, fetches or switches tracks, and updates the display in real time. The project demonstrates full integration between kernel space and user space components, providing a strong foundation in embedded Linux system development.
+(Optionally) (Future Work, Currently Not Implemented )A hypervisor layer will provide isolation between these two domains to ensure that failures in the network side do not affect local playback performance.
 
-## System Block Diagram
+The design uses a user-space daemon to coordinate communication between drivers, applications, and the network stack. The daemon runs at startup as a system service, monitors button events, fetches or switches tracks, and updates the display in real time. The project demonstrates full integration between kernel space and user space components,socket programming providing a strong foundation in embedded Linux development.
+
+## System Block Diagram ***(Needs an Update)
 
 The following diagram shows the high-level system architecture, including the virtualization layer, Buildroot-based Linux subsystems, and the hardware interfaces.
 
@@ -33,6 +35,7 @@ The project leverages several open source components beyond the standard Buildro
 
 * ALSA (Advanced Linux Sound Architecture) for audio device management
 * libcurl for secure HTTPS communication with remote media APIs
+* Dropbear for enabling the SSH
 * cJSON for parsing JSON responses from APIs
 * pthreads for implementing multithreaded user-space daemon behavior
   Each library will be included as part of the Buildroot build configuration and integrated into the project’s daemon code.
@@ -47,7 +50,7 @@ This project builds upon core concepts and code structures developed in previous
 
 ## New Content
 
-New development areas include writing a custom kernel driver for GPIO event handling, designing a user-space daemon that manages multithreaded communication, implementing HTTPS API interaction, and experimenting with domain isolation using a lightweight hypervisor. The project introduces secure communication, real-time input response, and virtualization management, all of which go beyond prior assignments.
+New development areas include writing a custom kernel driver for GPIO event handling, designing a user-space daemon that manages multithreaded communication, implementing HTTPS API interaction, and experimenting with domain isolation using a lightweight hypervisor. The project introduces secure communication, real-time input response, and virtualization management (future work), all of which go beyond prior assignments.
 
 ## Shared Material
 
@@ -60,20 +63,24 @@ The repository will contain two main sections:
 * A folder named buildroot-integration that holds Buildroot configuration, external package definitions, and image overlay files.
 * A folder named src that contains all project-specific source code, including kernel driver files, user-space daemon source, and helper scripts.
 
-Example structure:
+Structure:
 
-```
-/buildroot-integration
-    /configs
-    /package
-    /board
-/src
-    gpio_driver/
-    audio_control/
-    user_daemon/
-    network_api/
-    include/
-    scripts/
+br-external
+    ├── board
+    ├── Config.in
+    ├── configs
+    ├── external.desc
+    ├── external.mk
+    ├── overlay
+    └── package
+├── buildroot
+├── images
+├── Makefile
+├── music-input.dtbo
+└── README.md
+
+
+
 ```
 
 All source files and build configurations are hosted in this public repository so that the system image can be reproduced.
