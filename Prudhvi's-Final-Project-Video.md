@@ -9,7 +9,8 @@ The video demonstrates:
 2. Explain how the Project works (Kernal + Deamon)
 3. Demonstrating the Project Output (Local, Cloud, Socket)
 
-...
+
+***
 
 Challenges
 My most difficult challenge when implementing this project were:
@@ -29,7 +30,9 @@ By far, this is one of the time consuming task of the project. Issues came with 
 Challenge 5: Kernel API Version Changes 
 Problem: Compilation error with class_create() in kernel 6.6
 
-...
+
+***
+
 Lessons Learned
 The most important topics I learned from this project were:
 
