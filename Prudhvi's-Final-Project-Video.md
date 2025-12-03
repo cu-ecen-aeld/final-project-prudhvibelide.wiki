@@ -12,7 +12,7 @@ The video demonstrates:
 
 ***
 
-### Challenges
+## Challenges
 ## My most difficult challenge when implementing this project were:
 
 * Challenge 1: Buildroot Caching Issues
@@ -33,8 +33,8 @@ Problem: Compilation error with class_create() in kernel 6.6
 
 ***
 
-###Lessons Learned
-##The most important topics I learned from this project were:
+## Lessons Learned
+## The most important topics I learned from this project were:
 
 * Lesson 1: Build System Verification
 Always verify binary timestamps match source changes. Build systems cache aggressively for performance, but this can hide real bugs during development.
