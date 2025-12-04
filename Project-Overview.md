@@ -17,44 +17,7 @@ The design uses a user-space daemon to coordinate communication between drivers,
 The following diagram shows the high-level system architecture, including the virtualization layer, Buildroot-based Linux subsystems, and the hardware interfaces.
 
 ![System Architecture Diagram]
-┌─────────────────────────────────────────────────────────────┐
-│                    Hardware Layer                            │
-│  [Buttons] [Rotary Encoder] [HDMI Display] [Audio Output]   │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-┌────────────────────────▼────────────────────────────────────┐
-│              Kernel Space (Linux 6.6.78-v8)                  │
-│  ┌──────────────────────────────────────────────────────┐   │
-│  │  Device Tree Overlay (music-input.dtbo)              │   │
-│  │  ├─ GPIO Pin Mappings                                │   │
-│  │  └─ Platform Device Configuration                    │   │
-│  └──────────────────────┬───────────────────────────────┘   │
-│                         │                                    │
-│  ┌──────────────────────▼───────────────────────────────┐   │
-│  │  music_input Platform Driver                         │   │
-│  │  ├─ GPIO IRQ Handlers (debouncing)                   │   │
-│  │  ├─ Circular Buffer (event queue)                    │   │
-│  │  └─ Character Device (/dev/music_input)              │   │
-│  └──────────────────────────────────────────────────────┘   │
-└────────────────────────┬────────────────────────────────────┘
-                         │ read() / poll()
-┌────────────────────────▼────────────────────────────────────┐
-│                   User Space                                 │
-│  ┌──────────────────────────────────────────────────────┐   │
-│  │  music_daemon (Main Application)                     │   │
-│  │  ├─ Event Dispatcher (poll() multiplexing)           │   │
-│  │  ├─ Playback Controller (mpg123)                     │   │
-│  │  ├─ Volume Manager (amixer)                          │   │
-│  │  ├─ HTTP Server (port 8888)                          │   │
-│  │  └─ TTY1 UI Manager                                  │   │
-│  └──────────────────────────────────────────────────────┘   │
-│                         │                                    │
-│  ┌──────────────────────┴───────────────────────────────┐   │
-│  │  Local MP3 Files    │    Cloud MP3 Streaming         │   │
-│  │  /usr/share/music/  │    wget + HTTPS + mpg123       │   │
-│  └──────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-
+![Architecture](https://github.com/user-attachments/assets/e2a90c2b-8e56-4544-a074-b1d8d7d316da)
 
 (This part is for future work) The Hypervisor Layer runs directly on the Raspberry Pi 4 hardware and creates two isolated domains: the Local Playback Domain and the Network/API Domain. Each domain operates its own Buildroot-based Linux environment and communicates through a controlled socket or shared memory interface. The Local Playback Domain manages hardware-level functions such as audio output and LCD display updates, while the Network/API Domain handles online data retrieval and metadata parsing. This design allows safe separation between time-critical playback control and unpredictable network traffic.
 
