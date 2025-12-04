@@ -50,7 +50,7 @@ This project builds upon core concepts and code structures developed in previous
 
 ## New Content
 
-New development areas include writing a custom kernel driver for GPIO event handling, designing a user-space daemon that manages multithreaded communication, implementing HTTPS API interaction, and experimenting with domain isolation using a lightweight hypervisor. The project introduces secure communication, real-time input response, and virtualization management (future work), all of which go beyond prior assignments.
+New development areas include writing a custom kernel driver for GPIO event handling, designing a user-space daemon that manages multithreaded communication, implementing HTTPS API interaction. The project introduces secure communication, real-time input response, and virtualization management (future work), all of which go beyond prior assignments.
 
 ## Shared Material
 
