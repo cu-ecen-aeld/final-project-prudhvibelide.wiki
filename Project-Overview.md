@@ -12,11 +12,48 @@ The platform will include two main execution domains. The Local Playback Domain 
 
 The design uses a user-space daemon to coordinate communication between drivers, applications, and the network stack. The daemon runs at startup as a system service, monitors button events, fetches or switches tracks, and updates the display in real time. The project demonstrates full integration between kernel space and user space components,socket programming providing a strong foundation in embedded Linux development.
 
-## System Block Diagram ***(Needs an Update)
+## System Block Diagram 
 
 The following diagram shows the high-level system architecture, including the virtualization layer, Buildroot-based Linux subsystems, and the hardware interfaces.
 
-![System Architecture Diagram](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-prudhvibelide/main/images/System%20Block%20Diagram.png)
+![System Architecture Diagram]
+┌─────────────────────────────────────────────────────────────┐
+│                    Hardware Layer                            │
+│  [Buttons] [Rotary Encoder] [HDMI Display] [Audio Output]   │
+└────────────────────────┬────────────────────────────────────┘
+                         │
+┌────────────────────────▼────────────────────────────────────┐
+│              Kernel Space (Linux 6.6.78-v8)                  │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  Device Tree Overlay (music-input.dtbo)              │   │
+│  │  ├─ GPIO Pin Mappings                                │   │
+│  │  └─ Platform Device Configuration                    │   │
+│  └──────────────────────┬───────────────────────────────┘   │
+│                         │                                    │
+│  ┌──────────────────────▼───────────────────────────────┐   │
+│  │  music_input Platform Driver                         │   │
+│  │  ├─ GPIO IRQ Handlers (debouncing)                   │   │
+│  │  ├─ Circular Buffer (event queue)                    │   │
+│  │  └─ Character Device (/dev/music_input)              │   │
+│  └──────────────────────────────────────────────────────┘   │
+└────────────────────────┬────────────────────────────────────┘
+                         │ read() / poll()
+┌────────────────────────▼────────────────────────────────────┐
+│                   User Space                                 │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │  music_daemon (Main Application)                     │   │
+│  │  ├─ Event Dispatcher (poll() multiplexing)           │   │
+│  │  ├─ Playback Controller (mpg123)                     │   │
+│  │  ├─ Volume Manager (amixer)                          │   │
+│  │  ├─ HTTP Server (port 8888)                          │   │
+│  │  └─ TTY1 UI Manager                                  │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                         │                                    │
+│  ┌──────────────────────┴───────────────────────────────┐   │
+│  │  Local MP3 Files    │    Cloud MP3 Streaming         │   │
+│  │  /usr/share/music/  │    wget + HTTPS + mpg123       │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
 
 
 (This part is for future work) The Hypervisor Layer runs directly on the Raspberry Pi 4 hardware and creates two isolated domains: the Local Playback Domain and the Network/API Domain. Each domain operates its own Buildroot-based Linux environment and communicates through a controlled socket or shared memory interface. The Local Playback Domain manages hardware-level functions such as audio output and LCD display updates, while the Network/API Domain handles online data retrieval and metadata parsing. This design allows safe separation between time-critical playback control and unpredictable network traffic.
