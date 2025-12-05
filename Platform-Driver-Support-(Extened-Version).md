@@ -182,7 +182,7 @@ After reboot, the kernel sees a platform device node `gpio-input-device` under `
 
 ---
 
-## GPIO Platform Drivers on Raspberry Pi 
+## 3. GPIO Platform Drivers on Raspberry Pi 
 
 This section is a short tutorial on writing a simple GPIO platform driver on Raspberry Pi 4 using a device tree overlay and the GPIO descriptor API.
 
