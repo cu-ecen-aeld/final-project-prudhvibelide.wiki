@@ -324,10 +324,6 @@ MODULE_DESCRIPTION("Template GPIO input platform driver");
 
 The important mapping to remember is that the string passed to `devm_gpiod_get(dev, "input", ...)` comes from the device tree property name without the `-gpios` suffix. For example, `input-gpios = <...>;` in the overlay must be accessed with `"input"` in the driver. If you rename the property, you must rename the string in the driver as well.
 
-```
-```
-
-
 Once this module is built and installed, `modprobe gpio-input` should trigger `gpio_probe()` as long as the overlay is loaded and the `compatible` strings match.
 
 ---
