@@ -221,7 +221,14 @@ Example overlay for one input on GPIO 17:
 };
 ```
 
-After compiling this to `.dtbo`, copying it to `/boot/overlays/`, and adding `dtoverlay=gpio-input-overlay` in `config.txt`, the kernel will see a platform device node `gpio-input-device` under `/soc`.
+To deploy this overlay in a team environment, use [BR2_LINUX_KERNEL_CUSTOM_DTS_PATH](https://github.com/brgl/buildroot/blob/23e34950db8c4deb288211f66d9b78042286760f/linux/Config.in#L376-L383) to compile the overlay and customize config.txt following the [Raspberry Pi Hardware Hints guide](https://github.com/cu-ecen-aeld/buildroot-assignments-base/wiki/Raspberry-Pi-Hardware-Hints#buildroot-build-time-configtxt-customization):
+
+1. Place overlay in base_external/board/raspberrypi4-64/overlays/gpio-input-overlay.dts
+2. Set BR2_LINUX_KERNEL_CUSTOM_DTS_PATH="base_external/board/raspberrypi4-64/overlays/gpio-input-overlay.dts"
+3. Copy default config.txt to external tree and add dtoverlay=gpio-input-overlay
+4. Set BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE="base_external/board/raspberrypi4-64/config.txt"
+
+After make, the kernel will see platform device node gpio-input-device under /soc.
 
 ### GPIO Platform Driver Template
 
