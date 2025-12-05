@@ -31,76 +31,7 @@ Almost always this is caused by some combination of:
 
 ---
 
-## 2. Firmware: `/lib/firmware/brcm`
-
-Pi 4 uses the BCM43455 chip. You need at least these files on the Pi:
-
-```text
-/lib/firmware/brcm/brcmfmac43455-sdio.bin
-/lib/firmware/brcm/brcmfmac43455-sdio.txt
-/lib/firmware/brcm/brcmfmac43455-sdio.clm_blob
-```
-
-Buildroot normally installs them into:
-
-```text
-output/target/lib/firmware/brcm/
-```
-
-If you update the SD card by hand and skip these files, the driver will fail to load firmware.
-
-From your build machine, copy them to the SD card root filesystem partition (replace `/dev/sdX2` with your device):
-
-```bash
-sudo mount /dev/sdX2 /mnt/rootfs
-
-sudo mkdir -p /mnt/rootfs/lib/firmware/brcm
-sudo cp -r output/target/lib/firmware/brcm/* /mnt/rootfs/lib/firmware/brcm/
-
-sudo umount /mnt/rootfs
-```
-
-After this, “Direct firmware load failed” errors in `dmesg` should disappear.
-
----
-
-## 3. Module Dependencies: `depmod`
-
-The `brcmfmac` module depends on `cfg80211` and `brcmutil`. `modprobe` reads these dependencies from:
-
-```text
-/lib/modules/<kernel_version>/modules.dep
-```
-
-If `modules.dep` is missing or outdated, you get:
-
-```bash
-modprobe brcmfmac
-modprobe: module brcmfmac not found in modules.dep
-```
-
-even though `brcmfmac.ko.xz` exists.
-
-Regenerate module dependencies on the SD card from the build machine:
-
-```bash
-sudo mount /dev/sdX2 /mnt/rootfs
-
-KERNEL_VER=$(ls /mnt/rootfs/lib/modules/)
-echo "$KERNEL_VER"   # e.g. 6.6.78-v8
-
-sudo depmod -a -b /mnt/rootfs "$KERNEL_VER"
-
-sudo umount /mnt/rootfs
-```
-
-After that, `modprobe brcmfmac` should pull in `cfg80211`, `brcmutil`, then `brcmfmac` automatically.
-
-You can also run `depmod -a` directly on the Pi, but it is better to automate this from Buildroot.
-
----
-
-## 4. Buildroot and Kernel Configuration
+## 2. Buildroot and Kernel Configuration
 
 If firmware and `depmod` are both correct and WiFi still does not work, check configuration.
 
@@ -132,79 +63,17 @@ On Pi 4, WiFi uses SDIO. If SDIO support is disabled under `BRCMFMAC`, the modul
 
 ---
 
-## 5. Post-Build Script (Not Mandatory though)
-
-Instead of manually copying firmware and running `depmod` each time, use a post-build script.
-
-Create `board/raspberrypi4-64/post-build.sh`:
-
-```bash
-#!/bin/bash
-set -e
-
-TARGET_DIR=$1
-KERNEL_VER=$(ls "${TARGET_DIR}/lib/modules/" | head -n1)
-
-echo "=== WiFi Post-Build Setup ==="
-
-if [ ! -d "${TARGET_DIR}/lib/firmware/brcm" ]; then
-    echo "ERROR: WiFi firmware directory not found in target."
-    echo "       Make sure BR2_PACKAGE_RPI_FIRMWARE is enabled."
-    exit 1
-fi
-
-echo "Running depmod for kernel ${KERNEL_VER}..."
-depmod -a -b "${TARGET_DIR}" "${KERNEL_VER}"
-
-if [ ! -f "${TARGET_DIR}/lib/firmware/brcm/brcmfmac43455-sdio.bin" ]; then
-    echo "WARNING: brcmfmac43455-sdio.bin not found in target."
-fi
-
-echo "WiFi setup complete."
-```
-
-Make it executable:
-
-```bash
-chmod +x board/raspberrypi4-64/post-build.sh
-```
-
-Enable it in Buildroot, either in your defconfig:
-
-```text
-BR2_ROOTFS_POST_BUILD_SCRIPT="board/raspberrypi4-64/post-build.sh"
-```
-
-or via `menuconfig`:
-
-```text
-System configuration --->
-    Custom scripts to run before creating filesystem images
-        (board/raspberrypi4-64/post-build.sh)
-```
-
-Then do a clean build:
-
-```bash
-make clean (Be cautious, use savedefconfig always)
-make
-```
-
-From now on, each build will check firmware and run `depmod` automatically.
-
----
-
-## 6. Testing WiFi on the Pi
+## 3. Testing WiFi on the Pi
 
 After flashing and booting the new image:
 
-1. Confirm firmware files:
+a. Confirm firmware files:
 
    ```bash
    ls -lh /lib/firmware/brcm/brcmfmac43455*
    ```
 
-2. See what `modprobe` would load:
+b. See what `modprobe` would load:
 
    ```bash
    modprobe -D brcmfmac
@@ -212,7 +81,7 @@ After flashing and booting the new image:
 
    You should see `cfg80211`, `brcmutil`, then `brcmfmac`.
 
-3. Load the driver:
+c. Load the driver:
 
    ```bash
    modprobe brcmfmac
@@ -226,7 +95,7 @@ After flashing and booting the new image:
    brcmfmac: Firmware: BCM4345/6 wl0: ...
    ```
 
-4. Check that `wlan0` exists:
+d. Check that `wlan0` exists:
 
    ```bash
    ip link show wlan0
@@ -236,11 +105,11 @@ If `wlan0` shows up, the kernel driver and firmware side are working.
 
 ---
 
-## 7. Bringing `wlan0` Up and Getting an IP
+## 4. Bringing `wlan0` Up and Getting an IP
 
 Once `wlan0` exists:
 
-1. Bring the interface up:
+a. Bring the interface up:
 
    ```bash
    ip link set wlan0 up
@@ -249,7 +118,7 @@ Once `wlan0` exists:
 
    `wlan0` should show `state UP`. If it does not, fix driver/firmware first.
 
-2. Get an IPv4 address via DHCP.
+b. Get an IPv4 address via DHCP.
 
    With `udhcpc`:
 
@@ -271,7 +140,7 @@ Once `wlan0` exists:
 
    `wlan0` should have an IPv4 address.
 
-3. Test DNS and connectivity:
+c. Test DNS and connectivity:
 
    ```bash
    ping -c 3 google.com
@@ -281,9 +150,9 @@ If DHCP works but DNS or routing is broken, the problem is in network configurat
 
 ---
 
-## 8. Common Error Patterns
+## 5. Common Error Patterns
 
-### 8.1 `module ... not found in modules.dep`
+### 5.1 `module ... not found in modules.dep`
 
 ```bash
 modprobe brcmfmac
@@ -310,7 +179,7 @@ Use your actual kernel version instead of `6.6.78-v8`.
 
 ---
 
-### 8.2 `Direct firmware load failed with error -2`
+### 5.2 `Direct firmware load failed with error -2`
 
 In `dmesg`:
 
@@ -334,7 +203,7 @@ on the SD card, or fix your post-build script.
 
 ---
 
-### 8.3 `Unknown symbol cfg80211_*`
+### 5.3 `Unknown symbol cfg80211_*`
 
 In `dmesg`:
 
@@ -346,7 +215,7 @@ Module dependency information is wrong or `cfg80211` is not properly enabled. Ru
 
 ---
 
-### 8.4 `wlan0` exists but cannot connect
+### 5.4 `wlan0` exists but cannot connect
 
 If `wlan0` is present but scan/connect fails, the kernel side is probably fine. Usually `wpa_supplicant` is missing or not built with the right backend.
 
@@ -363,7 +232,7 @@ Rebuild, update the root filesystem, and configure `wpa_supplicant` for your net
 
 ---
 
-## 9. Build Workflow Suggestions
+## 6. Build Workflow Suggestions
 
 When you change kernel configuration, do a full rebuild and reflash:
 
@@ -398,7 +267,7 @@ Again, use your actual kernel version instead of `6.6.78-v8`.
 
 ---
 
-## 10. Quick Checklist Before Asking for Help
+## 7. Quick Checklist Before Asking for Help
 
 1. `BR2_PACKAGE_RPI_FIRMWARE=y` in Buildroot.
 2. `CONFIG_BRCMFMAC=m` and `CONFIG_BRCMFMAC_SDIO=y` in the kernel.
