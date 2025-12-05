@@ -221,7 +221,7 @@ Example overlay for one input on GPIO 17:
 };
 ```
 
-Add your gpio-input-overlay.dts to your external tree (for example under base_external/board/raspberrypi4-64/overlays/) and list it in BR2_LINUX_KERNEL_CUSTOM_DTS_PATH so Buildroot builds the overlay as part of the Linux kernel step. Then, follow the [Buildroot build-time config.txt customization](https://github.com/cu-ecen-aeld/buildroot-assignments-base/wiki/Raspberry-Pi-Hardware-Hints#buildroot-build-time-configtxt-customization) instructions to have a small package or board hook append dtoverlay=gpio-input-overlay to config.txt during the image build. This makes the overlay and configuration changes reproducible for everyone on the project. After running make, the kernel will detect the platform device node gpio-input-device under /soc.
+Next,Add your gpio-input-overlay.dts to your external tree (for example under base_external/board/raspberrypi4-64/overlays/) and set BR2_LINUX_KERNEL_CUSTOM_DTS_PATH to this path so Buildroot compiles the overlay during the kernel build. To modify config.txt, copy the default config_X.txt from buildroot/board/raspberrypi/ to your base_external directory (e.g., base_external/configs/config.txt), commit it unmodified for tracking, then add dtoverlay=gpio-input-overlay to the file and commit the change. Use make menuconfig to set BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE to point to your custom config.txt path, then run a clean build or make rpi-firmware-rebuild. Your changes will be automatically applied to output/images/rpi-firmware/config.txt, making the overlay reproducible for all team members. After running make, the kernel will detect the platform device node gpio-input-device under /soc.
 
 ### GPIO Platform Driver Template
 
