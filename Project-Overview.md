@@ -1,6 +1,6 @@
 # Title
 
-Virtualized Embedded Media Controller for Network-Based Playback
+Custom Linux Platform driver for Embedded Audio Controller
 
 ## Overview
 
